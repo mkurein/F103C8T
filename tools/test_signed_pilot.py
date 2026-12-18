@@ -61,7 +61,8 @@ with TemporaryDirectory(prefix="f103-pilot-cli-") as work:
     image.write_bytes(good[:-1])
     cli("truncated image", folder, args.trusted_key, 1, "differs from signed manifest")
     image.write_bytes(good)
-    changed_manifest(folder, resigner=False, security_counter=2)
+    counter = json.loads((folder / "manifest.json").read_bytes())["security_counter"]
+    changed_manifest(folder, resigner=False, security_counter=counter + 1)  # really different bytes
     cli("changed manifest bytes", folder, args.trusted_key, 1, "invalid for trusted key")
     (folder / "manifest.sig").write_bytes(b"\0" * 63)
     cli("wrong signature format", folder, args.trusted_key, 1, "raw P-256")
